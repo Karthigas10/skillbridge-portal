@@ -1,4 +1,6 @@
 import random, time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import streamlit as st
 
 st.set_page_config(page_title="SkillBridge", page_icon="🌉", layout="wide")
@@ -21,7 +23,27 @@ st.markdown("""<style>
 .stButton button,.stDownloadButton button{border-radius:999px;font-weight:700;background:#4A1FD1;color:#fff;border:0}
 .stButton button:hover,.stDownloadButton button:hover{background:#C21875;color:#fff}
 .stButton button p,.stDownloadButton button p{color:#fff}
+.stApp{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Ccircle cx='40' cy='50' r='26' fill='%237B2FF7' opacity='.08'/%3E%3Crect x='170' y='40' width='42' height='42' rx='10' fill='%23F59E0B' opacity='.12' transform='rotate(20 190 60)'/%3E%3Cpath d='M60 210l28-48 28 48z' fill='%2300A88F' opacity='.1'/%3E%3Ccircle cx='200' cy='190' r='18' fill='none' stroke='%23E0218A' stroke-width='6' opacity='.12'/%3E%3C/svg%3E"),linear-gradient(135deg,#FFF0F7,#EEF2FF 45%,#E6FFF7) fixed}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#EDE7FF,#FFE9F4)}
+.card{background:#fff;border-radius:22px;padding:1.3rem;text-align:center;font-size:2.4rem;box-shadow:0 8px 24px #4A1FD122;margin-bottom:1rem}
+.card b{display:block;font-size:1.1rem;color:#3B1C8C}.card span{display:block;font-size:.95rem;color:#444}
+.foot{text-align:center;color:#3B1C8C;margin-top:2rem}
 </style><div class="hero"><h1>🚀 SkillBridge</h1><p>🎓 Your bridge from campus to career. Learn, test yourself and apply.</p></div>""", unsafe_allow_html=True)
+
+st.logo("logo.svg", size="large")
+
+def log(msg):
+    st.session_state.setdefault("logs", []).insert(0, f"{datetime.now(ZoneInfo('Asia/Kolkata')):%H:%M}  {msg}")
+
+if "user" not in st.session_state:
+    for col,(icon,title,text) in zip(st.columns(3), [("🧠","Quiz arena","40 questions in 8 subjects"),("🎯","Skill gap check","See what to learn next"),("💼","Opportunities","Roles matched to your skills")]):
+        col.markdown(f'<div class="card">{icon}<b>{title}</b><span>{text}</span></div>', unsafe_allow_html=True)
+    who = st.text_input("👤 Enter your name to continue")
+    if st.button("🚀 Get started"):
+        if who.strip():
+            st.session_state.user = who.strip(); log("👋 Signed in"); st.rerun()
+        st.warning("Please enter your name.")
+    st.stop()
 
 # format: question;correct;wrong;wrong
 QUIZ = {
@@ -44,7 +66,9 @@ ss.setdefault("best", {}); ss.setdefault("run", 0)
 t1,t2,t3,t4,t5 = st.tabs(["🏠 Dashboard","🧠 Quiz arena","💼 Opportunities","🎤 Interview spin","📁 Portfolio"])
 
 with t1:
-    name = st.text_input("👤 Your name", "Student")
+    name = ss.user
+    st.subheader("👋 Welcome back")
+    st.text(name)
     role = st.selectbox("🎯 Dream role", list(ROLES))
     skills = st.multiselect("🛠️ Skills you know", ALL)
     have = [s for s in ROLES[role] if s in skills]; gap = [s for s in ROLES[role] if s not in skills]
@@ -68,6 +92,7 @@ with t2:
         def finish():
             ss.result = sum(ss.get(f"q{ss.run}_{i}") == q[1] for i,q in enumerate(qs))
             ss.best[ss.quiz] = max(ss.result, ss.best.get(ss.quiz,0))
+            log(f"🏅 {ss.quiz} quiz: {ss.result}/{len(qs)}")
         @st.fragment(run_every=1 if ss.result is None else None)
         def timer():
             if ss.result is None:
@@ -98,14 +123,14 @@ with t3:
         with st.container(border=True):
             st.subheader(f"💼 {j[0]}"); st.write(f"🏢 {j[1]}  📍 {j[2]}")
             st.progress(match(j)/100, f"🔥 {match(j)}% match")
-            if st.button("🔖 Save", key=j[0]): st.toast(f"{j[0]} saved")
+            if st.button("🔖 Save", key=j[0]): st.toast(f"{j[0]} saved"); log(f"🔖 Saved {j[0]}")
             ss.setdefault("saved", set())
             if ss.get(j[0]): ss.saved.add(j[0])
     if ss.get("saved"): st.write("📌 Saved: " + ", ".join(sorted(ss.saved)))
 
 with t4:
     QS = ["Tell me about yourself.","Describe a bug you fixed.","Why this role?","Tell me about a team conflict.","Explain your best project to a non-tech person."]
-    if st.button("🎲 Spin a question"): ss.iq = random.choice(QS)
+    if st.button("🎲 Spin a question"): ss.iq = random.choice(QS); log("🎤 Practised an interview question")
     if "iq" in ss:
         st.subheader(f"💬 {ss.iq}")
         ans = st.text_area("✍️ Your answer")
@@ -118,3 +143,14 @@ with t5:
     md = f"# {name}\n\nRole: {role}\n\n{about}\n\n## Skills\n{', '.join(skills)}\n\n## Projects\n" + "\n".join(f"- {p}" for p in proj.splitlines() if p)
     with st.container(border=True): st.markdown(md)
     st.download_button("⬇️ Download portfolio", md, "portfolio.md")
+
+with st.sidebar:
+    st.header("🧑‍🎓 My profile")
+    st.text(ss.user)
+    st.write(f"🎯 {role}")
+    st.progress(score/100, f"{score}% job ready")
+    st.subheader("🕒 Activity log")
+    for line in ss.get("logs", [])[:8]: st.text(line)
+    if st.button("🚪 Sign out"):
+        ss.clear(); st.rerun()
+st.markdown('<div class="foot">🌉 SkillBridge · Connecting students and industry · Demo version</div>', unsafe_allow_html=True)
