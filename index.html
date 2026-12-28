@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillBridge | Academia–Industry Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">🚀 SkillBridge</div>
+  <nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#quizzes">Quiz Center</a>
+    <a href="#opportunities">Internships & Jobs</a>
+    <a href="#portfolio">Portfolio</a>
+  </nav>
+  <button class="login">Student Login</button>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="pill">Academia × Industry Collaboration</span>
+    <h1>Assess Your Skills.<br><span>Build Your Career.</span></h1>
+    <p>Take industry-focused quizzes, discover skill gaps, learn in-demand skills, and find internships and placement opportunities matched to your profile.</p>
+    <a class="primary" href="#quizzes">Start Skill Assessment →</a>
+  </div>
+  <div class="hero-card">
+    <div class="score">78%</div>
+    <b>Overall Skill Score</b>
+    <div class="mini"><span>Technical</span><strong>82%</strong></div>
+    <div class="bar"><i style="width:82%"></i></div>
+    <div class="mini"><span>Aptitude</span><strong>74%</strong></div>
+    <div class="bar"><i style="width:74%"></i></div>
+    <div class="mini"><span>Soft Skills</span><strong>79%</strong></div>
+    <div class="bar"><i style="width:79%"></i></div>
+  </div>
+</section>
+
+<section id="dashboard" class="section">
+<h2>Student Dashboard</h2>
+<div class="cards">
+  <div class="stat"><span>🎯</span><b>78%</b><small>Skill Score</small></div>
+  <div class="stat"><span>🧠</span><b>12</b><small>Quizzes Completed</small></div>
+  <div class="stat"><span>🏆</span><b>7</b><small>Certificates</small></div>
+  <div class="stat"><span>💼</span><b>14</b><small>Matched Opportunities</small></div>
+</div>
+<div class="panel">
+  <h3>Skill Gap Analysis</h3>
+  <p>Recommended improvement areas based on your quiz performance.</p>
+  <div class="skills"><label>Python <em>Strong</em></label><div class="bar"><i style="width:88%"></i></div></div>
+  <div class="skills"><label>SQL <em>Good</em></label><div class="bar"><i style="width:72%"></i></div></div>
+  <div class="skills"><label>Communication <em>Improve</em></label><div class="bar"><i style="width:58%"></i></div></div>
+  <div class="skills"><label>Logical Reasoning <em>Improve</em></label><div class="bar"><i style="width:61%"></i></div></div>
+</div>
+</section>
+
+<section id="quizzes" class="section alt">
+<h2>🧠 Quiz Center</h2>
+<p class="subtitle">Practice regularly and improve your industry readiness.</p>
+<div id="quizGrid" class="quiz-grid"></div>
+<div id="quizArea" class="quiz-area hidden">
+  <button class="back" onclick="closeQuiz()">← Back to Quiz Center</button>
+  <h3 id="quizTitle"></h3>
+  <div class="quiz-meta"><span id="questionCount"></span><span id="timer"></span></div>
+  <div class="progress"><i id="quizProgress"></i></div>
+  <p id="question"></p>
+  <div id="options"></div>
+  <button class="primary" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</div>
+</section>
+
+<section id="opportunities" class="section">
+<h2>💼 Recommended Opportunities</h2>
+<div class="filters"><input id="search" placeholder="Search role or skill..." oninput="filterJobs()"></div>
+<div id="jobGrid" class="job-grid">
+  <article class="job" data-search="python software developer internship">
+    <span class="match">92% Match</span><h3>Software Developer Intern</h3><b>TechNova Solutions</b>
+    <p>Python · SQL · Git · Problem Solving</p><small>📍 Chennai · 6 Months · ₹15,000/month</small><button>Apply Now</button>
+  </article>
+  <article class="job" data-search="data analyst sql internship">
+    <span class="match">86% Match</span><h3>Data Analyst Intern</h3><b>DataSphere</b>
+    <p>SQL · Excel · Python · Analytics</p><small>📍 Bengaluru · 3 Months · ₹18,000/month</small><button>Apply Now</button>
+  </article>
+  <article class="job" data-search="web developer javascript react job">
+    <span class="match">81% Match</span><h3>Junior Web Developer</h3><b>WebCraft Technologies</b>
+    <p>HTML · CSS · JavaScript · React</p><small>📍 Remote · Full Time · ₹5.5 LPA</small><button>Apply Now</button>
+  </article>
+  <article class="job" data-search="ai machine learning internship">
+    <span class="match">78% Match</span><h3>AI/ML Project Intern</h3><b>InnovateAI Labs</b>
+    <p>Python · Machine Learning · Statistics</p><small>📍 Hyderabad · 4 Months</small><button>Apply Now</button>
+  </article>
+</div>
+</section>
+
+<section id="portfolio" class="section alt">
+<h2>📁 Digital Portfolio</h2>
+<div class="portfolio">
+  <div><h3>Karthika S.</h3><p>Computer Science Student</p><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Web Development</span><span class="tag">Problem Solving</span></div>
+  <div><h3>Achievements</h3><p>🏆 SkillBridge Quiz Champion</p><p>📜 Python Certification</p><p>💻 Smart Campus Project</p></div>
+</div>
+</section>
+
+<footer>© 2026 SkillBridge · Academia–Industry Collaboration Portal</footer>
+<script src="script.js"></script>
+</body>
+</html>
