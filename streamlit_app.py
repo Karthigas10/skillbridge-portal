@@ -3,14 +3,25 @@ import streamlit as st
 
 st.set_page_config(page_title="SkillBridge", page_icon="🌉", layout="wide")
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+.stApp{background:linear-gradient(135deg,#FFF0F7 0%,#EEF2FF 45%,#E6FFF7 100%)}
 .stApp p,.stApp label,.stApp input,.stApp li{font-family:'Figtree',sans-serif}
-.stApp h1,.stApp h2,.stApp h3{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
-.hero{background:#17123A;border-radius:28px 28px 80px 28px;padding:2.2rem;margin-bottom:1rem;border-bottom:8px solid #FFB000}
-.hero h1{color:#fff;font-size:clamp(2.2rem,6vw,4rem);margin:0}.hero p{color:#CFC8FF}
-[data-testid="stMetric"]{background:#fff;border-left:6px solid #00A88F;border-radius:14px;padding:1rem}
-.stButton button,.stDownloadButton button{border-radius:999px;font-weight:600}
-</style><div class="hero"><h1>SkillBridge</h1><p>Campus-la irundhu career-ku oru paalam. Learn, test, apply.</p></div>""", unsafe_allow_html=True)
+.stApp h1,.stApp h2,.stApp h3{font-family:'Bricolage Grotesque',sans-serif;color:#3B1C8C}
+.hero{background:linear-gradient(110deg,#4A1FD1,#C21875 55%,#C2410C);border-radius:28px;padding:2.4rem;margin-bottom:1rem;box-shadow:0 14px 34px #7B2FF744}
+.hero h1{color:#fff;font-size:clamp(2.4rem,6vw,4.2rem);margin:0}.hero p{color:#fff;font-size:1.15rem}
+.stTabs [role="tablist"]{gap:8px;flex-wrap:wrap}
+.stTabs [role="tab"]{background:#fff;border-radius:999px;padding:4px 18px;border:2px solid #D9CCFF}
+.stTabs [aria-selected="true"]{background:#4A1FD1;border-color:#4A1FD1}
+.stTabs [role="tab"][aria-selected="true"] *{color:#fff}
+[data-testid="stMetric"]{border-radius:20px;padding:1.1rem;background:#FFE1EF;border-bottom:6px solid #E0218A}
+[data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"]{background:#FFEFC7;border-color:#F59E0B}
+[data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"]{background:#D5FAEC;border-color:#059669}
+[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stExpander"]{background:#ffffffcc;border-radius:20px}
+[data-testid="stRadio"]{background:#fff;border-left:6px solid #7B2FF7;border-radius:14px;padding:.8rem 1rem}
+.stButton button,.stDownloadButton button{border-radius:999px;font-weight:700;background:#4A1FD1;color:#fff;border:0}
+.stButton button:hover,.stDownloadButton button:hover{background:#C21875;color:#fff}
+.stButton button p,.stDownloadButton button p{color:#fff}
+</style><div class="hero"><h1>🚀 SkillBridge</h1><p>🎓 Your bridge from campus to career. Learn, test yourself and apply.</p></div>""", unsafe_allow_html=True)
 
 # format: question;correct;wrong;wrong
 QUIZ = {
@@ -26,30 +37,31 @@ QUIZ = {
 ROLES = {"Data Analyst":["Python","SQL","Excel","Statistics","Communication"],"Web Developer":["HTML","CSS","JavaScript","Git","SQL"],"ML Engineer":["Python","Statistics","AI/ML","DSA","Git"],"Java Developer":["Java","DSA","SQL","Git","Communication"]}
 ALL = sorted({s for v in ROLES.values() for s in v})
 JOBS = [("Data Analyst Intern","Insight Labs","Remote","Data Analyst"),("Frontend Intern","PixelWorks","Chennai","Web Developer"),("ML Trainee","NeuroNest","Bengaluru","ML Engineer"),("Junior Java Developer","CodeHarbor","Coimbatore","Java Developer")]
+ICONS = dict(zip(QUIZ,["🐍","☕","🌐","🗄️","🧮","🤖","🔢","🗣️"]))
 ss = st.session_state
 ss.setdefault("best", {}); ss.setdefault("run", 0)
 
 t1,t2,t3,t4,t5 = st.tabs(["🏠 Dashboard","🧠 Quiz arena","💼 Opportunities","🎤 Interview spin","📁 Portfolio"])
 
 with t1:
-    name = st.text_input("Unga peyar", "Student")
-    role = st.selectbox("Dream role", list(ROLES))
-    skills = st.multiselect("Ungaluku theriyum skills", ALL)
+    name = st.text_input("👤 Your name", "Student")
+    role = st.selectbox("🎯 Dream role", list(ROLES))
+    skills = st.multiselect("🛠️ Skills you know", ALL)
     have = [s for s in ROLES[role] if s in skills]; gap = [s for s in ROLES[role] if s not in skills]
     score = len(have)*100//len(ROLES[role])
     a,b,c = st.columns(3)
-    a.metric("Skill score", f"{score}%"); b.metric("Skill gaps", len(gap)); c.metric("Quizzes done", len(ss.best))
+    a.metric("⭐ Skill score", f"{score}%"); b.metric("🧩 Skill gaps", len(gap)); c.metric("🏆 Quizzes done", len(ss.best))
     st.progress(score/100)
     if gap:
-        st.subheader("Unga 30-day roadmap")
-        st.caption("Tick panna panna progress theriyum")
-        done = sum(st.checkbox(f"Week {i%4+1}: {s} basics + 1 mini project", key=f"rm{role}{s}") for i,s in enumerate(gap))
+        st.subheader("🗺️ Your 30-day roadmap")
+        st.caption("Tick each step to track your progress")
+        done = sum(st.checkbox(f"📌 Week {i%4+1}: {s} basics and 1 mini project", key=f"rm{role}{s}") for i,s in enumerate(gap))
         st.progress(done/len(gap))
-    else: st.success("Role-ku thevaiyaana ella skills-um irukku!")
+    else: st.success("🎉 You have every skill needed for this role!")
 
 with t2:
-    cat = st.selectbox("Category", list(QUIZ))
-    if st.button("Start 60-second quiz", type="primary"):
+    cat = st.selectbox("📚 Category", list(QUIZ), format_func=lambda c: f"{ICONS[c]} {c}")
+    if st.button("▶️ Start 60-second quiz", type="primary"):
         ss.run += 1; ss.quiz = cat; ss.end = time.time()+60; ss.result = None
     if "quiz" in ss:
         qs = [q.split(";") for q in QUIZ[ss.quiz]]
@@ -63,46 +75,46 @@ with t2:
                 st.progress(left/60, f"⏱️ {left} seconds")
                 if not left: finish(); st.rerun()
         timer()
-        st.subheader(ss.quiz)
+        st.subheader(f"{ICONS[ss.quiz]} {ss.quiz}")
         for i,q in enumerate(qs):
             opts = q[1:]; random.Random(q[0]).shuffle(opts)
             st.radio(q[0], opts, index=None, key=f"q{ss.run}_{i}", disabled=ss.result is not None)
         if ss.result is None:
-            if st.button("Submit answers"):
+            if st.button("✅ Submit answers"):
                 finish(); st.rerun()
         else:
-            st.success(f"Score: {ss.result}/{len(qs)}")
+            st.success(f"🏅 Score: {ss.result}/{len(qs)}")
             if ss.result == len(qs): st.balloons()
-            with st.expander("Correct answers"):
+            with st.expander("💡 Correct answers"):
                 for q in qs: st.write(f"{q[0]} **{q[1]}**")
 
 with t3:
     st.caption("Demo listings (sample companies)")
-    find = st.text_input("Search role, company or city").lower()
+    find = st.text_input("🔍 Search role, company or city").lower()
     match = lambda j: sum(s in skills for s in ROLES[j[3]])*20
     hits = [j for j in sorted(JOBS, key=match, reverse=True) if find in " ".join(j).lower()]
-    if not hits: st.info("Onnum kidaikala. Vera word try pannunga.")
+    if not hits: st.info("No matches found. Try another word.")
     for j in hits:
         with st.container(border=True):
-            st.subheader(j[0]); st.write(f"{j[1]}, {j[2]}")
-            st.progress(match(j)/100, f"{match(j)}% match")
-            if st.button("Save", key=j[0]): st.toast(f"{j[0]} saved")
+            st.subheader(f"💼 {j[0]}"); st.write(f"🏢 {j[1]}  📍 {j[2]}")
+            st.progress(match(j)/100, f"🔥 {match(j)}% match")
+            if st.button("🔖 Save", key=j[0]): st.toast(f"{j[0]} saved")
             ss.setdefault("saved", set())
             if ss.get(j[0]): ss.saved.add(j[0])
-    if ss.get("saved"): st.write("Saved: " + ", ".join(sorted(ss.saved)))
+    if ss.get("saved"): st.write("📌 Saved: " + ", ".join(sorted(ss.saved)))
 
 with t4:
     QS = ["Tell me about yourself.","Describe a bug you fixed.","Why this role?","Tell me about a team conflict.","Explain your best project to a non-tech person."]
     if st.button("🎲 Spin a question"): ss.iq = random.choice(QS)
     if "iq" in ss:
-        st.subheader(ss.iq)
-        ans = st.text_area("Unga answer")
+        st.subheader(f"💬 {ss.iq}")
+        ans = st.text_area("✍️ Your answer")
         if ans:
             n = len(ans.split())
-            st.info(f"{n} words. " + ("Innum detail add pannunga (60+ words)." if n<60 else "Too long, short pannunga." if n>180 else "Nalla length!"))
+            st.info(f"{n} words. " + ("Add more detail (aim for 60+ words)." if n<60 else "Too long. Try to shorten it." if n>180 else "Great length! 👏"))
 
 with t5:
-    about = st.text_area("About me"); proj = st.text_area("Projects (one per line)")
+    about = st.text_area("🙋 About me"); proj = st.text_area("🧪 Projects (one per line)")
     md = f"# {name}\n\nRole: {role}\n\n{about}\n\n## Skills\n{', '.join(skills)}\n\n## Projects\n" + "\n".join(f"- {p}" for p in proj.splitlines() if p)
     with st.container(border=True): st.markdown(md)
-    st.download_button("Download portfolio", md, "portfolio.md")
+    st.download_button("⬇️ Download portfolio", md, "portfolio.md")
