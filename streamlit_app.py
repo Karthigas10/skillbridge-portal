@@ -1,4 +1,4 @@
-import base64, io, random, time
+import base64, html, io, random, time
 from PIL import Image
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -26,7 +26,7 @@ def log(msg):
     st.session_state.setdefault("logs", []).insert(0, f"{datetime.now(ZoneInfo('Asia/Kolkata')):%H:%M}  {msg}")
 
 if "user" not in st.session_state:
-    for col,(icon,title,text) in zip(st.columns(3), [("quiz","Quiz arena","40 questions in 8 subjects"),("target","Skill gap check","See what to learn next"),("work","Opportunities","Roles matched to your skills")]):
+    for col,(icon,title,text) in zip(st.columns(3), [("quiz","Quiz arena","Branch, aptitude and soft-skill tests"),("target","Skill gap check","See what to learn next"),("work","Opportunities","Roles matched to your skills")]):
         with col.container(border=True):
             st.subheader(f":material/{icon}: {title}"); st.write(text)
     who = st.text_input(":material/person: Enter your name to continue")
@@ -47,34 +47,61 @@ QUIZ = {
 "Aptitude": ["20% of 150?;30;20;35;25","Next: 2, 4, 8, 16?;32;24;30;20","60 km in 1.5 h, speed?;40 km/h;45 km/h;30 km/h;90 km/h","Average of 10, 20, 30?;20;15;25;30","If 5x=45, x is?;9;8;7;10"],
 "Communication": ["Good email subject is?;clear and specific;empty;all capitals;very long","Active listening means?;understanding before replying;interrupting;multitasking;staying silent always","STAR: S stands for?;Situation;Skill;Strategy;Summary","In an interview, if unsure?;say so and explain your approach;bluff;stay silent;change topic","Feedback should be?;specific;personal;vague;public always"],
 }
-ROLES = {"Data Analyst":["Python","SQL","Excel","Statistics","Communication"],"Web Developer":["HTML","CSS","JavaScript","Git","SQL"],"ML Engineer":["Python","Statistics","AI/ML","DSA","Git"],"Java Developer":["Java","DSA","SQL","Git","Communication"]}
-ALL = sorted({s for v in ROLES.values() for s in v})
-JOBS = [("Data Analyst Intern","Insight Labs","Remote","Data Analyst"),("Frontend Intern","PixelWorks","Chennai","Web Developer"),("ML Trainee","NeuroNest","Bengaluru","ML Engineer"),("Junior Java Developer","CodeHarbor","Coimbatore","Java Developer")]
+# department: (skills, {career: (required skills, interest)})
+DEPTS = {
+"CSE": (["Python","Java","DSA","SQL","Git"], {"Software Developer":(["Java","DSA","SQL","Git"],"Building products"),"Data Analyst":(["Python","SQL","Statistics","Excel"],"Data and AI")}),
+"IT": (["HTML","CSS","JavaScript","SQL","Cloud"], {"Web Developer":(["HTML","CSS","JavaScript","Git"],"Building products"),"Cloud Engineer":(["Cloud","Linux","Networking","Python"],"Systems")}),
+"AI & DS": (["Python","Statistics","AI/ML","SQL"], {"ML Engineer":(["Python","AI/ML","Statistics","DSA"],"Data and AI"),"Data Analyst":(["Python","SQL","Statistics","Excel"],"Research")}),
+"ECE": (["Electronics","Embedded C","VLSI","IoT"], {"Embedded Engineer":(["Embedded C","Electronics","IoT"],"Hardware"),"VLSI Engineer":(["VLSI","Verilog","Electronics"],"Research")}),
+"EEE": (["Circuits","Power Systems","PLC","MATLAB"], {"Power Engineer":(["Circuits","Power Systems","MATLAB"],"Systems"),"Automation Engineer":(["PLC","SCADA","Circuits"],"Hardware")}),
+"Mechanical": (["AutoCAD","SolidWorks","Thermodynamics","Manufacturing"], {"Design Engineer":(["AutoCAD","SolidWorks","GD&T"],"Design"),"Production Engineer":(["Manufacturing","Lean","Thermodynamics"],"Systems")}),
+"Civil": (["AutoCAD","Surveying","Estimation","STAAD Pro"], {"Site Engineer":(["Surveying","Estimation","AutoCAD"],"Field work"),"Structural Engineer":(["STAAD Pro","AutoCAD","RCC Design"],"Design")}),
+}
+ALL = sorted({s for base,c in DEPTS.values() for s in base+[x for r,_ in c.values() for x in r]} | {"Communication","Teamwork"})
+QUIZ.update({
+"CSE core": ["OS part managing memory and CPU?;kernel;compiler;browser;editor","Normalisation reduces?;redundancy;security;speed of CPU;users","HTTPS default port?;443;80;21;25","OOP hiding internal details?;encapsulation;recursion;iteration;compilation"],
+"IT core": ["IaaS stands for?;Infrastructure as a Service;Internet as a Service;Integration as a System;Information as a Source","DNS maps?;names to IP addresses;files to disks;users to roles;ports to cables","Which is a version control tool?;Git;Nginx;Docker;Figma","A firewall does what?;filters network traffic;cools servers;stores backups;compiles code"],
+"ECE": ["Unit of capacitance?;farad;henry;ohm;tesla","A diode mainly allows current in?;one direction;both directions;no direction;loops","Modulation is used to?;carry signals efficiently;store data;cool chips;cut wires","Universal gate?;NAND;AND;OR;NOT"],
+"EEE": ["Transformer works on?;mutual induction;electrolysis;photoelectric effect;friction","Unit of power?;watt;volt;coulomb;hertz","Grid frequency in India?;50 Hz;60 Hz;100 Hz;25 Hz","PLC is used for?;industrial automation;web design;surveying;welding only"],
+"Mechanical": ["First law of thermodynamics is about?;energy conservation;entropy only;momentum;friction","A lathe mainly does?;turning;casting;forging;welding","SI unit of stress?;pascal;newton;joule;watt","CAD stands for?;Computer Aided Design;Central Analysis Data;Computer Applied Drafting Only;Control And Drive"],
+"Civil": ["Main binder in concrete?;cement;sand;steel;gravel","Steel in RCC mainly resists?;tension;colour;moisture;sound","Instrument to measure angles?;theodolite;barometer;ammeter;calipers","Standard curing strength age?;28 days;2 days;7 hours;1 year"],
+"Reasoning": ["Odd one out?;carrot;apple;mango;banana","If CAT is DBU, DOG is?;EPH;CNF;EPG;FQI","Next: A, C, E, G?;I;H;J;K","All roses are flowers. A rose is a?;flower;tree;fruit;leaf"],
+"Verbal ability": ["Synonym of rapid?;quick;slow;weak;late","Antonym of expand?;contract;extend;grow;widen","She ___ to college daily.;goes;go;going;gone","Correct spelling?;receive;recieve;receeve;riceive"],
+"Teamwork": ["A teammate is stuck. Best step?;offer help;ignore;complain;take credit","Conflicts are best handled by?;open discussion;silence;gossip;quitting","Good teams share?;goals;blame only;passwords;excuses","Missed a deadline. You should?;inform early and replan;hide it;blame others;stay quiet"],
+})
+GROUPS = {"Branch technical":["CSE core","IT core","AI/ML","ECE","EEE","Mechanical","Civil"],"Common aptitude":["Aptitude","Reasoning","Verbal ability"],"Soft skills":["Communication","Teamwork"],"Programming":["Python","Java","Web","SQL","DSA"]}
 ss = st.session_state
-ss.setdefault("best", {}); ss.setdefault("run", 0)
+ss.setdefault("best", {}); ss.setdefault("run", 0); ss.setdefault("saved", set())
+home,me,test,learn,career = st.tabs([":material/dashboard: Home",":material/person: My profile",":material/quiz: Assessment",":material/school: Learning",":material/work: Careers"])
+with home: dash,notes = st.tabs([":material/monitoring: Dashboard",":material/notifications: Notifications"])
+with me: prof,port,resume = st.tabs([":material/badge: Student profile",":material/folder: Digital portfolio",":material/description: Resume builder"])
+with test: skill,quiz = st.tabs([":material/target: Skill assessment",":material/timer: Online quiz"])
+with learn: res,cross,soft = st.tabs([":material/menu_book: Resources",":material/hub: Cross-department",":material/groups: Soft skills"])
+with career: intern,jobs,connect,guide = st.tabs([":material/work_history: Internships",":material/work: Jobs",":material/handshake: Industry connect",":material/explore: Career guidance"])
 
-t1,t2,t3,t4,t5 = st.tabs([":material/dashboard: Dashboard",":material/psychology: Quiz arena",":material/work: Opportunities",":material/mic: Interview spin",":material/folder: Portfolio"])
-
-with t1:
-    name = ss.user
-    st.subheader("Welcome back")
-    st.text(name)
-    role = st.selectbox(":material/target: Dream role", list(ROLES))
-    skills = st.multiselect(":material/build: Skills you know", ALL)
-    have = [s for s in ROLES[role] if s in skills]; gap = [s for s in ROLES[role] if s not in skills]
-    score = len(have)*100//len(ROLES[role])
+with prof:
+    name = st.text_input("Full name", ss.user)
+    dept = st.selectbox("Department", list(DEPTS))
+    email = st.text_input("Email"); edu = st.text_input("College, year and CGPA")
+    interests = st.multiselect("Interests", ["Building products","Data and AI","Systems","Hardware","Design","Research","Field work"])
+    about = st.text_area("About me")
+base,careers = DEPTS[dept]
+with skill:
+    role = st.selectbox("Target career", list(careers), key=f"role{dept}")
+    skills = st.multiselect("Skills you know", ALL)
+    need = careers[role][0]; gap = [s for s in need if s not in skills]
+    score = (len(need)-len(gap))*100//len(need)
+    st.progress(score/100, f"{score}% ready for {role}")
+    if gap: st.info("To learn: " + ", ".join(gap))
+with dash:
     a,b,c = st.columns(3)
-    a.metric(":material/star: Skill score", f"{score}%"); b.metric(":material/extension: Skill gaps", len(gap)); c.metric(":material/trophy: Quizzes done", len(ss.best))
-    st.progress(score/100)
-    if gap:
-        st.subheader(":material/map: Your 30-day roadmap")
-        st.caption("Tick each step to track your progress")
-        done = sum(st.checkbox(f":material/push_pin: Week {i%4+1}: {s} basics and 1 mini project", key=f"rm{role}{s}") for i,s in enumerate(gap))
-        st.progress(done/len(gap))
-    else: st.success(":material/verified: You have every skill needed for this role!")
+    a.metric("Skill score", f"{score}%"); b.metric("Skill gaps", len(gap)); c.metric("Quizzes done", len(ss.best))
+    if ss.best: st.bar_chart({"Score": ss.best})
+    else: st.write("Take a quiz to see your score chart.")
 
-with t2:
-    cat = st.selectbox(":material/menu_book: Category", list(QUIZ))
+with quiz:
+    group = st.radio("Test type", list(GROUPS), horizontal=True)
+    cat = st.selectbox("Subject", GROUPS[group], key=f"cat{group}")
     if st.button(":material/play_arrow: Start 60-second quiz", type="primary"):
         ss.run += 1; ss.quiz = cat; ss.end = time.time()+60; ss.result = None
     if "quiz" in ss:
@@ -102,36 +129,66 @@ with t2:
             with st.expander(":material/lightbulb: Correct answers"):
                 for q in qs: st.write(f"{q[0]} **{q[1]}**")
 
-with t3:
-    st.caption("Demo listings (sample companies)")
-    find = st.text_input(":material/search: Search role, company or city").lower()
-    match = lambda j: sum(s in skills for s in ROLES[j[3]])*20
-    hits = [j for j in sorted(JOBS, key=match, reverse=True) if find in " ".join(j).lower()]
-    if not hits: st.info("No matches found. Try another word.")
-    for j in hits:
-        with st.container(border=True):
-            st.subheader(f":material/work: {j[0]}"); st.write(f":material/apartment: {j[1]}  :material/location_on: {j[2]}")
-            st.progress(match(j)/100, f":material/trending_up: {match(j)}% match")
-            if st.button(":material/bookmark: Save", key=j[0]): st.toast(f"{j[0]} saved"); log(f"Saved {j[0]}")
-            ss.setdefault("saved", set())
-            if ss.get(j[0]): ss.saved.add(j[0])
-    if ss.get("saved"): st.write(":material/push_pin: Saved: " + ", ".join(sorted(ss.saved)))
-
-with t4:
-    QS = ["Tell me about yourself.","Describe a bug you fixed.","Why this role?","Tell me about a team conflict.","Explain your best project to a non-tech person."]
-    if st.button(":material/casino: Spin a question"): ss.iq = random.choice(QS); log("Practised an interview question")
+with res:
+    st.subheader(f"{dept} learning resources")
+    st.markdown("- [NPTEL courses](https://nptel.ac.in)\n- [SWAYAM](https://swayam.gov.in)\n- [MIT OpenCourseWare](https://ocw.mit.edu)\n- [GeeksforGeeks](https://www.geeksforgeeks.org)\n- [IndiaBIX aptitude practice](https://www.indiabix.com)")
+    st.write("Focus topics: " + ", ".join(base))
+with cross:
+    other = st.selectbox("Explore another branch", [d for d in DEPTS if d != dept])
+    st.write("Skills you can pick up: " + ", ".join(s for s in DEPTS[other][0] if s not in skills))
+    st.write("Careers it opens: " + ", ".join(DEPTS[other][1]))
+with soft:
+    for t,tip in [("Communication","Explain one project aloud in two minutes."),("Teamwork","Agree on roles and deadlines early."),("Interview preparation","Answer using situation, task, action, result.")]:
+        with st.expander(t): st.write(tip)
+    if st.button("Give me an interview question"):
+        ss.iq = random.choice(["Tell me about yourself.","Why should we hire you?","Describe a team challenge.","Explain your best project."])
     if "iq" in ss:
-        st.subheader(f":material/forum: {ss.iq}")
-        ans = st.text_area(":material/edit: Your answer")
-        if ans:
-            n = len(ans.split())
-            st.info(f"{n} words. " + ("Add more detail (aim for 60+ words)." if n<60 else "Too long. Try to shorten it." if n>180 else "Great length!"))
+        st.subheader(ss.iq); st.text_area("Your answer")
 
-with t5:
-    about = st.text_area(":material/badge: About me"); proj = st.text_area(":material/science: Projects (one per line)")
-    md = f"# {name}\n\nRole: {role}\n\n{about}\n\n## Skills\n{', '.join(skills)}\n\n## Projects\n" + "\n".join(f"- {p}" for p in proj.splitlines() if p)
+def listing(tab, kind, suffix):
+    with tab:
+        st.caption("Sample listings for demonstration, not real vacancies")
+        only = st.toggle("My branch only", True, key=f"only{kind}")
+        rows = [(d,r,req) for d,(_,cs) in DEPTS.items() for r,(req,_) in cs.items() if d==dept or not only]
+        match = lambda x: sum(s in skills for s in x[2])*100//len(x[2])
+        for d,r,req in sorted(rows, key=match, reverse=True):
+            with st.container(border=True):
+                title = f"{r} {suffix}".strip()
+                st.subheader(title); st.write(f"{d} | Needs: {', '.join(req)}")
+                st.progress(match((d,r,req))/100, f"{match((d,r,req))}% match")
+                if st.button("Save", key=f"{kind}{d}{r}"):
+                    ss.saved.add(title); log(f"Saved {title}")
+listing(intern,"i","Intern"); listing(jobs,"j","")
+
+with connect:
+    for who,what in [("Industry mentor session","One-to-one career advice"),("Guest lecture","Trends in your field"),("Industrial visit","See real workplaces"),("Live project","Work on an industry problem")]:
+        with st.container(border=True):
+            st.subheader(who); st.write(what)
+            if st.button("Request (demo)", key=who): log(f"Requested: {who}"); st.success("Request noted in your activity log.")
+with guide:
+    st.subheader("Your personalised career path")
+    best = sorted(careers, key=lambda r:(careers[r][1] in interests, sum(s in skills for s in careers[r][0])), reverse=True)[0]
+    st.success(f"Recommended: {best}")
+    for i,step in enumerate(["Learn: "+", ".join(s for s in careers[best][0] if s not in skills),"Build two projects and add them to your portfolio","Practise aptitude and interview questions","Apply for internships, then jobs"],1):
+        st.write(f"{i}. {step if step != 'Learn: ' else 'Deepen your current skills'}")
+with port:
+    proj = st.text_area("Projects (one per line)"); certs = st.text_area("Certifications (one per line)")
+    lines = lambda t: "\n".join(f"- {p}" for p in t.splitlines() if p.strip())
+    md = f"# {name}\n{dept} | {edu} | {email}\n\n{about}\n\n## Skills\n{', '.join(skills)}\n\n## Projects\n{lines(proj)}\n\n## Certifications\n{lines(certs)}"
     with st.container(border=True): st.markdown(md)
-    st.download_button(":material/download: Download portfolio", md, "portfolio.md")
+    st.download_button("Download portfolio", md, "portfolio.md")
+with resume:
+    goal = st.text_area("Career objective", f"Seeking an entry-level role as {role}.")
+    sec = [("Objective",goal),("Education",f"{dept}, {edu}"),("Skills",", ".join(skills)),("Projects",proj),("Certifications",certs)]
+    doc = f"<meta charset='utf-8'><body style='font-family:Georgia;max-width:700px;margin:auto'><h1>{html.escape(name)}</h1><p>{html.escape(email)}</p>" + "".join(f"<h3>{h}</h3><p style='white-space:pre-line'>{html.escape(t)}</p>" for h,t in sec if t)
+    st.download_button("Download resume", doc, "resume.html", "text/html")
+    st.caption("Open the file in a browser and print it to save as PDF.")
+with notes:
+    if gap: st.warning(f"Skill gap: start learning {gap[0]}.")
+    if not ss.best: st.info("You have not taken a quiz yet.")
+    if not email: st.info("Complete your profile by adding an email.")
+    for t in sorted(ss.saved): st.info(f"Saved: {t}. Review it and prepare to apply.")
+    if not gap and ss.best and email and not ss.saved: st.success("You are all caught up.")
 
 with st.sidebar:
     st.header(":material/school: My profile")
